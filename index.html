@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d36">
+  <meta name="description" content="Personal Travel 항공 고객 만족도 분석 대시보드">
+  <title>Airline Passenger Satisfaction Analysis</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #101d36;
+      --navy-2: #192b4d;
+      --ink: #17243b;
+      --muted: #718096;
+      --line: #e6ebf2;
+      --paper: #fff;
+      --canvas: #f4f7fb;
+      --blue: #496fe0;
+      --blue-soft: #eaf0ff;
+      --teal: #24a89a;
+      --teal-soft: #e5f6f3;
+      --amber: #e7a94a;
+      --shadow: 0 10px 30px rgba(16, 29, 54, .055);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Inter, Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    .topbar { background: var(--navy); color: #fff; }
+    .topbar-inner { max-width: 1240px; min-height: 72px; margin: auto; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 750; letter-spacing: .045em; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.25); border-radius: 9px; color: #9eb7ff; font-size: 17px; }
+    .top-meta { color: #b8c4d8; font-size: 12px; letter-spacing: .06em; }
+    main { max-width: 1240px; padding: 42px 30px 54px; margin: auto; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 29px; }
+    .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--blue); }
+    h1 { margin: 11px 0 8px; color: var(--navy); font-size: clamp(27px, 3.2vw, 40px); letter-spacing: -.045em; line-height: 1.18; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .scope-pill { flex: 0 0 auto; padding: 9px 13px; border: 1px solid #dce4f2; border-radius: 999px; background: #fff; color: #52627b; font-size: 12px; font-weight: 700; }
+    .scope-pill span { color: var(--blue); }
+    .overview { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow); }
+    .overview-card { padding: 23px 25px; display: flex; align-items: center; gap: 20px; }
+    .icon-box { flex: 0 0 auto; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-size: 20px; }
+    .overview-label { margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .overview-value { color: var(--navy); font-size: 23px; font-weight: 780; letter-spacing: -.035em; }
+    .overview-value small { margin-left: 5px; color: #8190a5; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .overview-copy { color: #52627b; font-size: 13px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 36px 2px 15px; }
+    .section-title { margin: 0; color: var(--navy); font-size: 19px; letter-spacing: -.025em; }
+    .section-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .section-index { color: #a0adbf; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    .satisfaction-grid { display: grid; grid-template-columns: .78fr 1.22fr; gap: 18px; }
+    .donut-card { min-height: 298px; padding: 23px 25px; display: flex; flex-direction: column; }
+    .card-heading { color: var(--navy); font-size: 14px; font-weight: 750; }
+    .card-note { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .donut-area { display: flex; align-items: center; justify-content: center; gap: 25px; flex: 1; padding: 17px 0 3px; }
+    .donut { width: 156px; height: 156px; flex: 0 0 auto; transform: rotate(-90deg); }
+    .donut-track { fill: none; stroke: #e9eef6; stroke-width: 12; }
+    .donut-segment { fill: none; stroke: var(--blue); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 43.43 427.26; }
+    .donut-center { transform: rotate(90deg); transform-origin: 78px 78px; text-anchor: middle; }
+    .donut-center tspan:first-child { fill: var(--navy); font-size: 22px; font-weight: 780; }
+    .donut-center tspan:last-child { fill: #8491a4; font-size: 9px; font-weight: 650; }
+    .legend { min-width: 132px; display: grid; gap: 17px; }
+    .legend-item { display: grid; grid-template-columns: 9px 1fr; column-gap: 8px; align-items: start; }
+    .legend-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #cbd5e3; }
+    .legend-dot.blue { background: var(--blue); }
+    .legend-name { color: #67768c; font-size: 11px; }
+    .legend-stat { color: var(--navy); font-size: 16px; font-weight: 760; letter-spacing: -.02em; }
+    .legend-stat small { color: #98a3b3; font-size: 10px; font-weight: 650; }
+    .bar-card { padding: 23px 25px 19px; }
+    .bar-list { margin-top: 21px; display: grid; gap: 17px; }
+    .bar-row { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 13px; }
+    .bar-label { color: #52627b; font-size: 11px; font-weight: 650; }
+    .bar-pair { display: grid; gap: 5px; }
+    .bar-line { height: 10px; display: flex; align-items: center; gap: 8px; }
+    .track { height: 7px; flex: 1; border-radius: 8px; background: #edf1f7; overflow: hidden; }
+    .fill { display: block; height: 100%; border-radius: inherit; background: #b9c7de; }
+    .fill.satisfied { background: var(--blue); }
+    .bar-num { width: 25px; color: #6b7a90; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+    .bar-num.strong { color: var(--blue); font-weight: 750; }
+    .bar-legend { display: flex; justify-content: flex-end; gap: 14px; margin-top: 17px; color: #77859a; font-size: 10px; }
+    .bar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .mini-dot { width: 7px; height: 7px; border-radius: 50%; background: #b9c7de; }
+    .mini-dot.blue { background: var(--blue); }
+    .improve-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .improve-card { padding: 20px 20px 18px; position: relative; overflow: hidden; }
+    .improve-card::after { content: ""; position: absolute; right: -24px; top: -24px; width: 78px; height: 78px; border: 1px solid #edf1f8; border-radius: 50%; }
+    .improve-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .service-name { color: var(--navy); font-size: 14px; font-weight: 760; }
+    .rank { color: #8896aa; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .gap-label { margin-top: 15px; color: var(--muted); font-size: 11px; }
+    .gap-value { margin-top: 1px; color: var(--blue); font-size: 26px; font-weight: 790; letter-spacing: -.04em; }
+    .gap-value small { font-size: 12px; font-weight: 650; letter-spacing: 0; }
+    .improve-copy { min-height: 40px; margin: 10px 0 0; color: #617087; font-size: 11px; line-height: 1.75; }
+    .conclusion { margin-top: 18px; padding: 24px 27px; display: flex; align-items: flex-start; gap: 15px; border: 1px solid #dce5fb; border-radius: 14px; background: linear-gradient(110deg, #f3f6ff, #fff 78%); }
+    .conclusion-mark { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--blue); color: #fff; font-weight: 800; }
+    .conclusion h2 { margin: 0; color: var(--navy); font-size: 15px; }
+    .conclusion p { margin: 5px 0 0; color: #53627a; font-size: 12px; line-height: 1.8; }
+    footer { max-width: 1240px; margin: auto; padding: 0 30px 25px; display: flex; justify-content: space-between; gap: 15px; color: #9aa6b6; font-size: 10px; }
+    @media (max-width: 760px) {
+      .topbar-inner { min-height: 62px; padding: 0 20px; }
+      main { padding: 32px 20px 40px; }
+      .intro { align-items: flex-start; flex-direction: column; gap: 15px; }
+      .overview, .satisfaction-grid { grid-template-columns: 1fr; }
+      .overview-card { padding: 19px 20px; }
+      .donut-card { min-height: 270px; }
+      .improve-grid { grid-template-columns: 1fr; }
+      .improve-copy { min-height: 0; }
+      .section-head { margin-top: 30px; }
+      footer { padding: 0 20px 20px; }
+    }
+    @media (max-width: 520px) {
+      .section-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+      footer { flex-direction: column; gap: 4px; }
+      .bar-row { grid-template-columns: 78px minmax(0, 1fr); gap: 8px; }
+    }
+    @media (max-width: 420px) {
+      .top-meta { display: none; }
+      .donut-area { flex-direction: column; gap: 15px; }
+      .donut { width: 136px; height: 136px; }
+      .legend { width: 100%; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .legend-stat { font-size: 14px; }
+      .legend-stat small { display: block; }
+      .bar-card, .donut-card { padding-left: 18px; padding-right: 18px; }
+      .bar-label { font-size: 10px; }
+      .conclusion { padding: 19px; }
+    }
+    @media (max-width: 360px) {
+      main { padding-left: 14px; padding-right: 14px; }
+      .topbar-inner { padding-left: 14px; padding-right: 14px; }
+      .overview-card { gap: 13px; }
+      .overview-value { font-size: 21px; }
+      .bar-row { grid-template-columns: 70px minmax(0, 1fr); gap: 6px; }
+      .bar-legend { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>PASSENGER INSIGHTS</span></div>
+      <div class="top-meta">DATA ANALYSIS PROJECT</div>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Customer Experience Report</div>
+        <h1 id="page-title">Airline Passenger<br class="mobile-break"> Satisfaction Analysis</h1>
+        <p class="subtitle">개인 여행 고객의 만족도 현황과 서비스별 평균 점수 비교</p>
+      </div>
+      <div class="scope-pill">분석 대상 <span>Personal Travel</span></div>
+    </section>
+
+    <section class="overview" aria-label="분석 개요">
+      <article class="card overview-card">
+        <div class="icon-box" aria-hidden="true">◎</div>
+        <div><div class="overview-label">분석 대상 고객</div><div class="overview-value">32,249<small>명</small></div></div>
+      </article>
+      <article class="card overview-card">
+        <div class="icon-box" aria-hidden="true">⌕</div>
+        <div><div class="overview-label">분석 목적</div><div class="overview-copy">개인 여행 고객의 만족도 현황과<br>서비스별 만족도 차이 분석</div></div>
+      </article>
+    </section>
+
+    <section aria-labelledby="satisfaction-title">
+      <div class="section-head"><div><h2 class="section-title" id="satisfaction-title">만족도 현황</h2><p class="section-sub">Personal Travel 고객의 만족·불만족 분포</p></div><span class="section-index">01 / OVERVIEW</span></div>
+      <div class="satisfaction-grid">
+        <article class="card donut-card">
+          <div><div class="card-heading">고객 만족도 비율</div><div class="card-note">전체 분석 대상 기준</div></div>
+          <div class="donut-area">
+            <svg class="donut" viewBox="0 0 156 156" role="img" aria-label="불만족·보통 89.83%, 만족 10.17%">
+              <circle class="donut-track" cx="78" cy="78" r="68"></circle>
+              <circle class="donut-segment" cx="78" cy="78" r="68"></circle>
+              <text class="donut-center" x="78" y="74"><tspan x="78">10.17%</tspan><tspan x="78" dy="17">만족 고객</tspan></text>
+            </svg>
+            <div class="legend">
+              <div class="legend-item"><i class="legend-dot"></i><div><div class="legend-name">불만족·보통</div><div class="legend-stat">28,970 <small>명 · 89.83%</small></div></div></div>
+              <div class="legend-item"><i class="legend-dot blue"></i><div><div class="legend-name">만족</div><div class="legend-stat">3,279 <small>명 · 10.17%</small></div></div></div>
+            </div>
+          </div>
+        </article>
+        <article class="card bar-card">
+          <div class="card-heading">서비스별 평균 만족도 비교</div>
+          <div class="card-note">집단별 평균 점수 · 5점 만점</div>
+          <div class="bar-list" role="img" aria-label="기내 Wi-Fi 2.40점과 3.60점, 온라인 예약 2.37점과 3.44점, 온라인 탑승 수속 2.72점과 3.52점, 다리 공간 서비스 3.06점과 3.27점">
+            <div class="bar-row"><div class="bar-label">기내 Wi-Fi</div><div class="bar-pair"><div class="bar-line"><div class="track"><i class="fill" style="width:48%"></i></div><span class="bar-num">2.40</span></div><div class="bar-line"><div class="track"><i class="fill satisfied" style="width:72%"></i></div><span class="bar-num strong">3.60</span></div></div></div>
+            <div class="bar-row"><div class="bar-label">온라인 예약</div><div class="bar-pair"><div class="bar-line"><div class="track"><i class="fill" style="width:47.4%"></i></div><span class="bar-num">2.37</span></div><div class="bar-line"><div class="track"><i class="fill satisfied" style="width:68.8%"></i></div><span class="bar-num strong">3.44</span></div></div></div>
+            <div class="bar-row"><div class="bar-label">온라인 탑승 수속</div><div class="bar-pair"><div class="bar-line"><div class="track"><i class="fill" style="width:54.4%"></i></div><span class="bar-num">2.72</span></div><div class="bar-line"><div class="track"><i class="fill satisfied" style="width:70.4%"></i></div><span class="bar-num strong">3.52</span></div></div></div>
+            <div class="bar-row"><div class="bar-label">다리 공간 서비스</div><div class="bar-pair"><div class="bar-line"><div class="track"><i class="fill" style="width:61.2%"></i></div><span class="bar-num">3.06</span></div><div class="bar-line"><div class="track"><i class="fill satisfied" style="width:65.4%"></i></div><span class="bar-num strong">3.27</span></div></div></div>
+          </div>
+          <div class="bar-legend"><span><i class="mini-dot"></i>불만족·보통</span><span><i class="mini-dot blue"></i>만족</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="improve-title">
+      <div class="section-head"><div><h2 class="section-title" id="improve-title">주요 개선 대상</h2><p class="section-sub">두 집단의 평균 점수 차이가 나타난 디지털 서비스</p></div><span class="section-index">02 / FOCUS</span></div>
+      <div class="improve-grid">
+        <article class="card improve-card"><div class="improve-top"><div class="service-name">기내 Wi-Fi</div><span class="rank">SERVICE 01</span></div><div class="gap-label">만족 집단과의 평균 점수 차이</div><div class="gap-value">1.20<small>점</small></div><p class="improve-copy">연결 안정성과 이용 편의성을 점검하고, 비행 중 접속 경험 개선을 검토할 수 있습니다.</p></article>
+        <article class="card improve-card"><div class="improve-top"><div class="service-name">온라인 예약</div><span class="rank">SERVICE 02</span></div><div class="gap-label">만족 집단과의 평균 점수 차이</div><div class="gap-value">1.07<small>점</small></div><p class="improve-copy">예약 단계와 안내 정보의 이해도를 살펴보고, 절차를 더 명확하게 다듬을 수 있습니다.</p></article>
+        <article class="card improve-card"><div class="improve-top"><div class="service-name">온라인 탑승 수속</div><span class="rank">SERVICE 03</span></div><div class="gap-label">만족 집단과의 평균 점수 차이</div><div class="gap-value">0.80<small>점</small></div><p class="improve-copy">수속 흐름과 오류 안내를 점검하고, 모바일에서도 쉽게 완료할 수 있도록 검토할 수 있습니다.</p></article>
+      </div>
+    </section>
+
+    <section class="conclusion" aria-labelledby="conclusion-title">
+      <div class="conclusion-mark" aria-hidden="true">↗</div>
+      <div><h2 id="conclusion-title">결론</h2><p>개인 여행 고객 집단에서는 불만족·보통 응답이 전체의 89.83%를 차지했습니다. 서비스별 평균 점수 비교에서 기내 Wi-Fi, 온라인 예약, 온라인 탑승 수속은 만족 집단과의 점수 차이가 확인되었습니다. 만족도 개선을 위해 디지털 서비스 품질을 우선적으로 점검할 필요가 있습니다. 이 결과는 집단 간 차이를 보여주며, 서비스가 만족도를 낮추거나 높인다는 인과관계를 의미하지는 않습니다.</p></div>
+    </section>
+  </main>
+  <footer><span>Airline Passenger Satisfaction Analysis</span><span>Personal Travel · 평균 점수 비교</span></footer>
+</body>
+</html>
